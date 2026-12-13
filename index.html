@@ -1,5 +1,255 @@
 <!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<title>Sambhav</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e56"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sambhav">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mut:#6b6a64;--acc:#0f6e56;--line:#e2e0d8}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#21211e;--ink:#eeede8;--mut:#a09f97;--acc:#5dcaa5;--line:#36352f}}
+*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:14px;max-width:720px}
+h1{font-size:24px;margin:4px 0}.hero{font-size:17px;font-weight:600;color:var(--acc);margin-bottom:10px}.meta{color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto}.tabs button{flex:1 0 auto;white-space:nowrap;padding:9px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit}.tabs button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn,a.btn{padding:8px 12px;border-radius:9px;border:1px solid var(--acc);color:var(--acc);background:transparent;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}.btn.p{background:var(--acc);color:var(--bg)}.btn:disabled{opacity:.4}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;margin:4px 0 8px}input[type=checkbox]{width:auto;margin-right:6px}select{width:auto;margin:0}textarea{min-height:110px}
+.note{background:var(--card);border:1px solid var(--acc);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.x{overflow-x:auto}
+#prt h2{margin:0}#prt h3{margin:12px 0 2px;border-bottom:1px solid var(--line);font-size:14px}#prt p{margin:2px 0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#d33;margin-right:8px;animation:pl 1s infinite}@keyframes pl{50%{opacity:.2}}a{color:var(--acc)}dialog{max-width:94vw;width:640px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}dialog details{font-size:13px;margin:8px 0}
+@media print{body>*:not(#printwrap){display:none!important}#printwrap{display:block!important}}
+</style></head><body>
+<div id="msg" class="note" hidden></div>
+<div id="app"><h1>Sambhav</h1>
+<div class="hero">Launch or Relaunch your career, just at ₹<span id="pr">100</span> per month.</div>
+<div id="demo" class="note" hidden>Demo mode: the backend is not connected yet, so login, payment and Connect are off. CV building and downloads work for testing.</div>
+<div class="row" style="margin:0"><select id="st"></select><select id="lg"></select><span class="meta">UI in English; audio in your language</span></div>
+<div class="tabs" id="tabs"></div>
+
+<div id="v_cv"><div class="card"><b>Build your CV by speaking</b>
+<div class="meta">10 short questions. Tap ▶ to hear a question in your language, 🎤 to speak your answer, or type it.</div>
+<label class="meta"><input type="checkbox" id="vc">I agree that my voice is converted to text by my browser's speech service (often Google).</label>
+<div class="row"><button class="btn p" id="tf">I am a fresher</button><button class="btn p" id="te">I have 1+ years of experience</button></div></div>
+<div id="qa"></div><div id="cvout"></div></div>
+
+<div id="v_set" hidden><div class="card"><b>My settings</b>
+<label class="meta">Job titles (comma separated)</label><input id="f_titles" placeholder="Director, Head of Strategy">
+<label class="meta">Sectors</label><input id="f_domains" placeholder="fintech, banking">
+<label class="meta">Location</label><input id="f_loc" placeholder="Bengaluru">
+<label class="meta">Exclude words</label><input id="f_excl" placeholder="intern, junior">
+<select id="f_win"><option value="86400|1">24 hours</option><option value="259200|3">3 days</option><option value="604800|7" selected>7 days</option><option value="1209600|14">14 days</option></select>
+<label class="meta" style="display:block;margin-top:8px">My CV (paste text, or load a .txt file; for PDF/Word, open it and copy the text)</label>
+<textarea id="cvt" style="min-height:160px"></textarea><input type="file" id="cvf" accept=".txt,.md">
+<label class="meta">My LinkedIn profile link</label><input id="f_li" placeholder="https://www.linkedin.com/in/your-name">
+<div class="row"><button class="btn p" id="sv">Save and build searches</button><span id="liOut"></span></div></div><div id="out"></div></div>
+
+<div id="v_hr" hidden><div class="card"><b>Apply to HR</b><div class="meta">Paste the job and the HR person's LinkedIn link. You copy the message and send it yourself.</div>
+<input id="h_role" placeholder="Role title"><input id="h_co" placeholder="Company"><input id="h_li" placeholder="HR person's LinkedIn link (https://www.linkedin.com/in/...)">
+<textarea id="h_jd" placeholder="Paste the job description"></textarea><div class="row"><button class="btn p" id="h_go">Write my letter</button><span id="h_open"></span></div></div>
+<div id="h_out" hidden><div class="card"><b>Cover letter</b><textarea id="h_cl" style="min-height:220px"></textarea><div class="row"><button class="btn" id="h_c1">Copy</button></div></div>
+<div class="card"><b>LinkedIn connection note</b><textarea id="h_cn" style="min-height:80px"></textarea><div class="row"><button class="btn" id="h_c2">Copy</button></div></div></div></div>
+
+<div id="v_con" hidden><div class="card"><b>Sambhav Connect (optional)</b>
+<div class="meta">If you opt in, a copy of your CV with your name, phone, email and links removed can be shown to approved placement consultants whose open jobs match your profile. They never see your name or number. They may contact you only after you accept a specific request, and a consultant may pay Sambhav a fee if you are placed through them. Your profile is deleted after the retention period or when you withdraw. You can switch this off at any time.</div>
+<label class="meta"><input type="checkbox" id="c_opt">I consent to share my redacted CV with matching approved consultants.</label>
+<div class="row"><button class="btn p" id="c_sv">Save my choice</button></div></div><div id="c_list"></div></div>
+
+<div id="v_acc" hidden><div id="a_login"></div><div id="a_info"></div></div>
+<div class="meta" style="margin-top:20px">Sambhav is not affiliated with or endorsed by LinkedIn or Indeed. <a href="#" id="pol">Terms &amp; Privacy</a></div>
+</div>
+
+<div id="adm" hidden><h1>Sambhav Admin</h1><div id="al"></div><div id="ab" hidden><div class="tabs" id="at"></div><div id="ac" class="x"></div></div></div>
+<div id="con" hidden><h1>Sambhav Consultants</h1><div id="cl"></div><div id="cb" hidden></div></div>
+<div id="printwrap" hidden><div id="prt"></div></div>
+
+<dialog id="gate"><b>Before you start</b>
+<details open><summary>Terms &amp; Privacy (draft, to be reviewed by an Indian lawyer)</summary><div id="pt"></div></details>
+<label><input type="checkbox" id="g1">I am 18 or older.</label><br><label><input type="checkbox" id="g2">I accept the Terms and Privacy Notice.</label>
+<div class="row"><button class="btn p" id="g_ok" disabled>Continue</button></div></dialog>
+
+<script>
+const API='';/* paste your Apps Script web app URL here */
+const $=s=>document.querySelector(s),enc=encodeURIComponent;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return''}};
+const csv=x=>(x||'').split(',').map(t=>t.trim()).filter(Boolean);
+const link=(t,u,p)=>{if(typeof u!=='string'||!u.startsWith('https://'))return null;const a=el('a','btn'+(p?' p':''),t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a};
+const ROLE=location.hash=='#admin'?'admin':location.hash=='#consultant'?'consultant':'user';
+let TOK=ls('sb_tok_'+ROLE),ME=null;
+async function api(action,d){if(!API)return{ok:0,err:'Backend not connected'};try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:action,token:TOK},d||{}))});return await r.json()}catch(e){return{ok:0,err:'Network problem'}}}
+function msg(t){const m=$('#msg');m.textContent=t;m.hidden=false;setTimeout(()=>{m.hidden=true},6000)}
+const POLICY=['Sambhav is run by [BUSINESS NAME], [ADDRESS] ("we"). For persons 18 and over only.',
+'We collect: email, state, language, plan and payment status, UPI payment reference and transaction ID, and records of your consents. CVs you build stay on your device unless you opt in to Connect, when a copy with name, phone, email and links removed is stored. Voice is converted to text by your browser\'s speech service (often Google). Translation uses Google services through our backend.',
+'We use data to run your account, send login codes, verify payments, translate, and, only with your separate consent, match your redacted CV to jobs of approved consultants. We do not sell personal data. If you are placed through a consultant, that consultant may pay us a fee. Your contact details are released only after you accept a specific request.',
+'Retention: opted-in profiles are deleted after [90] days or when you withdraw; payment records are kept as tax law requires. Your rights: access, correction, erasure and withdrawal of consent. Grievance Officer: [NAME], [GRIEVANCE EMAIL]; we reply within [15] days.',
+'Payments: ₹[PRICE] per month by UPI; access lasts 30 days after we confirm payment; the first month is a free trial. Fees are not refundable except where law requires.',
+'We do not guarantee jobs, interviews, ATS results or the conduct of consultants or employers. Sambhav is not affiliated with LinkedIn or Indeed; you must follow their terms. To the extent the law allows, our liability is limited to the fees you paid in the last three months. Indian law applies and the courts at [BENGALURU] have jurisdiction. We may update this notice; continued use means acceptance.'];
+const pt=$('#pt');POLICY.forEach(t=>pt.append(el('p','meta',t)));
+$('#pol').onclick=e=>{e.preventDefault();$('#gate').showModal()};
+const gt=()=>{$('#g_ok').disabled=!($('#g1').checked&&$('#g2').checked)};$('#g1').onchange=$('#g2').onchange=gt;
+$('#g_ok').onclick=()=>{ls('sb_consent',new Date().toISOString());$('#gate').close()};
+
+/* login box shared by user, admin, consultant */
+function loginBox(host,done){host.textContent='';const c=el('div','card');c.append(el('b',null,'Log in with email'));const em=el('input');em.placeholder='Your email';em.type='email';
+const b1=el('button','btn p','Send code'),ot=el('input'),b2=el('button','btn p','Verify');ot.placeholder='6-digit code';ot.hidden=b2.hidden=true;
+b1.onclick=async()=>{const r=await api('sendOtp',{email:em.value.trim()});if(r.ok){ot.hidden=b2.hidden=false;msg('Code sent. Check your email.')}else msg(r.err||'Could not send code')};
+b2.onclick=async()=>{const r=await api('verifyOtp',{email:em.value.trim(),otp:ot.value.trim(),consent:ls('sb_consent')});if(r.ok){TOK=r.token;ls('sb_tok_'+ROLE,TOK);done()}else msg(r.err||'Wrong code')};
+const r=el('div','row');r.append(b1);c.append(em,r,ot,b2);host.append(c)}
+const logout=()=>{TOK='';ls('sb_tok_'+ROLE,'');location.reload()};
+function tbl(rows,cols,acts){const t=el('table'),h=el('tr');cols.concat(acts?['']:[]).forEach(c=>h.append(el('th',null,c)));t.append(h);
+rows.forEach(r=>{const tr=el('tr');cols.forEach(c=>tr.append(el('td',null,String(r[c]==null?'':r[c]).slice(0,300))));
+if(acts){const td=el('td');acts(r).forEach(a=>td.append(a));tr.append(td)}t.append(tr)});return t}
+const btn=(t,f)=>{const b=el('button','btn',t);b.onclick=f;return b};
+
+
+/* ---------- ADMIN ---------- */
+function adminInit(){const go=async()=>{const r=await api('adminData',{what:'users'});if(!r.ok){TOK='';loginBox($('#al'),go);if(r.err&&r.err!='login')msg(r.err);return}$('#al').hidden=true;$('#ab').hidden=false;
+const T=['users','payments','consultants','referrals','config'];const at=$('#at');at.textContent='';T.forEach(n=>{const b=el('button',null,n[0].toUpperCase()+n.slice(1));b.onclick=()=>show(n);at.append(b)});
+const lo=el('button',null,'Log out');lo.onclick=logout;at.append(lo);show('users')};
+async function show(n){const r=await api('adminData',{what:n}),c=$('#ac');c.textContent='';if(!r.ok){c.textContent=r.err;return}
+const act=async(a,p)=>{const x=await api('adminAct',Object.assign({act:a},p));msg(x.ok?'Done':(x.err||'Failed'));show(n)};
+if(n=='users')c.append(tbl(r.rows,['email','state','lang','trialEnd','paidUntil','modules','blocked'],u=>{const d=el('input');d.placeholder='days';d.style.width='70px';return[d,btn('Mark paid',()=>act('markPaid',{id:u.email,days:+d.value||30})),btn('Block/unblock',()=>act('block',{id:u.email})),btn('Modules',()=>{const m=prompt('Modules on (comma): cv,set,hr,con,download',(u.modules||'cv,set,hr,con,download'));if(m!=null)act('setModules',{id:u.email,modules:m})})]}));
+else if(n=='payments')c.append(tbl(r.rows,['ref','email','amount','txn','status','created'],p=>p.status=='received'?[]:[btn('Payment received',()=>act('approvePay',{id:p.ref}))]));
+else if(n=='consultants')c.append(tbl(r.rows,['email','agency','regno','status'],p=>[btn('Approve',()=>act('conStatus',{id:p.email,status:'approved'})),btn('Reject',()=>act('conStatus',{id:p.email,status:'rejected'}))]));
+else if(n=='referrals')c.append(tbl(r.rows,['id','cid','mandateId','consultant','status','annualPay','commission'],f=>{const s=el('select');['interest','consented','declined','contact released','interview','offer','joined','retention complete','paid'].forEach(x=>{const o=el('option',null,x);if(x==f.status)o.selected=true;s.append(o)});const a=el('input');a.placeholder='annual pay';a.style.width='100px';return[s,a,btn('Save',()=>act('refStatus',{id:f.id,status:s.value,annualPay:a.value}))]}));
+else c.append(tbl(r.rows,['key','value'],k=>{const v=el('input');v.value=k.value;return[v,btn('Save',()=>act('cfg',{id:k.key,value:v.value}))]}))}
+if(TOK)go();else loginBox($('#al'),go)}
+
+/* ---------- CONSULTANT ---------- */
+function conInit(){const go=async()=>{const r=await api('conMe');if(!r.ok){TOK='';loginBox($('#cl'),go);return}$('#cl').hidden=true;const b=$('#cb');b.hidden=false;b.textContent='';
+const lo=btn('Log out',logout);b.append(lo);
+if(r.status!='approved'){const c=el('div','card');c.append(el('b',null,r.status?'Status: '+r.status+'. Sambhav will approve your agency after checking your documents.':'Register your agency'));
+if(!r.status){const a=el('input'),g=el('input');a.placeholder='Agency name';g.placeholder='GST / PAN / registration number';c.append(a,g,btn('Request approval',async()=>{const x=await api('conRegister',{agency:a.value,regno:g.value});msg(x.ok?'Sent for approval':x.err);go()}))}b.append(c);return}
+const c=el('div','card');c.append(el('b',null,'Add a mandate'));const t=el('input'),jd=el('textarea');t.placeholder='Role title';jd.placeholder='Paste the job description (client name not needed)';
+c.append(t,jd,btn('Save mandate',async()=>{const x=await api('mandateAdd',{title:t.value,jd:jd.value});msg(x.ok?'Saved':x.err);go()}));b.append(c);
+const m=await api('mandates');(m.rows||[]).forEach(d=>{const k=el('div','card');k.append(el('b',null,d.title),el('div','meta','Mandate '+d.id));const o=el('div');k.append(btn('Find matches',async()=>{const x=await api('matches',{id:d.id});o.textContent='';if(!x.ok){o.textContent=x.err;return}if(!x.rows.length)o.textContent='No matching candidates yet.';
+x.rows.forEach(p=>{const q=el('div','card');q.append(el('b',null,p.cid+'  ·  match '+Math.round(p.score*100)+'%'),el('pre',null,p.text.slice(0,1500)));q.append(btn('Show interest',async()=>{const y=await api('interest',{id:d.id,cid:p.cid});msg(y.ok?'Interest sent. The candidate must accept first.':y.err)}));o.append(q)})}),o);b.append(k)})};
+if(TOK)go();else loginBox($('#cl'),go)}
+
+/* ---------- USER APP ---------- */
+const L={en:['English','en-IN'],hi:['हिन्दी','hi-IN'],kn:['ಕನ್ನಡ','kn-IN'],ta:['தமிழ்','ta-IN'],te:['తెలుగు','te-IN'],ml:['മലയാളം','ml-IN'],mr:['मराठी','mr-IN'],bn:['বাংলা','bn-IN'],gu:['ગુજરાતી','gu-IN'],pa:['ਪੰਜਾਬੀ','pa-IN'],or:['ଓଡ଼ିଆ','or-IN']};
+const ST={'Andhra Pradesh':'te','Arunachal Pradesh':'en','Assam':'en','Bihar':'hi','Chhattisgarh':'hi','Goa':'mr','Gujarat':'gu','Haryana':'hi','Himachal Pradesh':'hi','Jharkhand':'hi','Karnataka':'kn','Kerala':'ml','Madhya Pradesh':'hi','Maharashtra':'mr','Manipur':'en','Meghalaya':'en','Mizoram':'en','Nagaland':'en','Odisha':'or','Punjab':'pa','Rajasthan':'hi','Sikkim':'en','Tamil Nadu':'ta','Telangana':'te','Tripura':'bn','Uttar Pradesh':'hi','Uttarakhand':'hi','West Bengal':'bn','Andaman & Nicobar':'en','Chandigarh':'hi','Dadra & Nagar Haveli, Daman & Diu':'en','Delhi':'hi','Jammu & Kashmir':'hi','Ladakh':'hi','Lakshadweep':'ml','Puducherry':'ta'};
+let LANG=ls('sb_lang')||'en';
+function speak(t,l){try{const ss=window.speechSynthesis;if(!ss)throw 0;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=L[l][1];const vs=ss.getVoices(),pre=L[l][1].slice(0,2),v=vs.find(x=>x.lang.replace('_','-').toLowerCase()==L[l][1].toLowerCase())||vs.find(x=>x.lang.toLowerCase().indexOf(pre)==0);
+ if(v)u.voice=v;else if(vs.length&&l!='en')msg('This device has no '+L[l][0]+' voice. On Android, open Settings > Text-to-speech and install the '+L[l][0]+' voice. Chrome on Android works best.');ss.speak(u)}catch(e){msg('Audio is not supported on this device.')}}
+let REC=null;
+function stopAll(){try{speechSynthesis.cancel()}catch(e){}if(REC){try{REC.abort()}catch(e){}REC=null}}
+function startRec(l,ta,done,tf){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){msg('Voice typing is not supported here. Use Chrome on Android, or type your answer.');return false}
+ const r=new R();r.lang=L[l][1];r.continuous=true;r.interimResults=true;const base=ta.value.trim()?ta.value.trim()+' ':'';let fin='';
+ r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else it+=t}ta.value=tf?tf(fin+it):(base+fin+it).trim();ta.dispatchEvent(new Event('input'))};
+ r.onerror=e=>msg(e.error=='not-allowed'||e.error=='service-not-allowed'?'The microphone is blocked. Allow the microphone for this site in your browser settings, then try again.':e.error=='no-speech'?'I did not hear anything. Tap Speak and try again.':'Could not record. Try again, or type your answer.');
+ r.onend=()=>{if(REC===r)REC=null;done()};REC=r;try{r.start()}catch(e){REC=null;return false}return true}
+async function T(arr,to,from){if(!API||to==from)return arr;const key='sb_tr_'+from+'_'+to;let c={};try{c=JSON.parse(ls(key)||'{}')}catch(e){}
+const need=arr.filter(s=>s&&!(s in c));if(need.length){const r=await api('translate',{texts:need,from:from,to:to});if(r.ok){need.forEach((s,i)=>{c[s]=r.out[i]});ls(key,JSON.stringify(c))}}return arr.map(s=>c[s]||s)}
+const NW={zero:0,oh:0,o:0,one:1,two:2,to:2,too:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,
+'शून्य':0,'ज़ीरो':0,'जीरो':0,'एक':1,'वन':1,'दो':2,'टू':2,'तीन':3,'थ्री':3,'चार':4,'फोर':4,'पांच':5,'पाँच':5,'फाइव':5,'छह':6,'छः':6,'सिक्स':6,'सात':7,'सेवन':7,'आठ':8,'एट':8,'नौ':9,'नाइन':9,
+'ಝೀರೋ':0,'ಜೀರೋ':0,'ಸೊನ್ನೆ':0,'ಒಂದು':1,'ಒನ್':1,'ಎರಡು':2,'ಟೂ':2,'ಮೂರು':3,'ತ್ರೀ':3,'ನಾಲ್ಕು':4,'ಫೋರ್':4,'ಐದು':5,'ಫೈವ್':5,'ಆರು':6,'ಸಿಕ್ಸ್':6,'ಏಳು':7,'ಸೆವೆನ್':7,'ಎಂಟು':8,'ಏಟ್':8,'ಐಯ್ಟ್':8,'ಎಯ್ಟ್':8,'ಒಂಬತ್ತು':9,'ನೈನ್':9};
+const MUL={double:2,'डबल':2,'ಡಬಲ್':2,triple:3,'ट्रिपल':3,'ಟ್ರಿಪಲ್':3};
+function normNum(t){return String(t).replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/g,c=>String((c.charCodeAt(0)&15)-6))}
+function spokenDigits(t){let out='',m=1;normNum(t).toLowerCase().split(/[\s,.\-]+/).forEach(k=>{if(MUL[k]){m=MUL[k]}else if(k in NW){out+=String(NW[k]).repeat(m);m=1}else if(/^\d+$/.test(k)){out+=k.length==1?k.repeat(m):k;m=1}else m=1});
+ let d=out.replace(/\D/g,'');if(d.length>10&&d.slice(0,2)=='91')d=d.slice(2);if(d.length==11&&d[0]=='0')d=d.slice(1);return d.slice(0,12)}
+const PHONE_OK=d=>/^[6-9]\d{9}$/.test(d),EMAIL_OK=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+function checkAns(key,val){val=(val||'').trim();
+ if(key=='n')return /^[\p{L}\p{M}][\p{L}\p{M} .'-]{1,59}$/u.test(val)?'':'Enter your full name using letters only.';
+ if(key=='etx'){const m=normNum(val).match(/\d+(\.\d+)?/);return m&&+m[0]>=0&&+m[0]<=60?'':'Enter your years of experience as a number, for example 5.'}
+ return val.length>=2?'':'This answer is required.'}
+const Q={f:['What is your full name?','What is your phone number and email?','Which city and state do you live in?','Which job role are you looking for?','What is your education: course, college and year?','What are your skills?','Tell us about your projects or internships.','Any certificates or achievements?','Which languages do you know?','Describe yourself in one line.'],
+e:['What is your full name?','What is your phone number and email?','Which city do you live in?','Which job role are you looking for?','How many years of experience do you have in total?','Where do you work now, or last worked, and in what role?','What are your top achievements, with numbers if possible?','Tell us about your earlier jobs and roles.','What are your skills and tools?','What is your education, and any certificates?']};
+const QT={"hi": {"n": "आपका पूरा नाम क्या है?", "c": "आपका फ़ोन नंबर और ईमेल क्या है?", "cs": "आप किस शहर और राज्य में रहते हैं?", "ci": "आप किस शहर में रहते हैं?", "r": "आप किस नौकरी की भूमिका की तलाश में हैं?", "fed": "आपकी शिक्षा क्या है: कोर्स, कॉलेज और वर्ष?", "fsk": "आपके कौन-कौन से कौशल हैं?", "fpr": "अपने प्रोजेक्ट या इंटर्नशिप के बारे में बताइए।", "fce": "आपके पास कोई प्रमाणपत्र या उपलब्धियाँ हैं?", "fla": "आप कौन-कौन सी भाषाएँ जानते हैं?", "fsu": "अपने बारे में एक पंक्ति में बताइए।", "etx": "आपको कुल कितने वर्षों का अनुभव है?", "ecu": "आप अभी कहाँ काम करते हैं, या पिछली बार कहाँ काम किया, और किस पद पर?", "eac": "आपकी मुख्य उपलब्धियाँ क्या हैं? संभव हो तो आँकड़ों के साथ बताइए।", "eea": "अपनी पिछली नौकरियों और भूमिकाओं के बारे में बताइए।", "esk": "आपके कौशल और टूल्स क्या हैं?", "eed": "आपकी शिक्षा और प्रमाणपत्र क्या हैं?"}, "kn": {"n": "ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರೇನು?", "c": "ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ ಮತ್ತು ಇಮೇಲ್ ಯಾವುದು?", "cs": "ನೀವು ಯಾವ ನಗರ ಮತ್ತು ರಾಜ್ಯದಲ್ಲಿ ವಾಸಿಸುತ್ತೀರಿ?", "ci": "ನೀವು ಯಾವ ನಗರದಲ್ಲಿ ವಾಸಿಸುತ್ತೀರಿ?", "r": "ನೀವು ಯಾವ ಹುದ್ದೆಯನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಿ?", "fed": "ನಿಮ್ಮ ವಿದ್ಯಾಭ್ಯಾಸ ಏನು: ಕೋರ್ಸ್, ಕಾಲೇಜು ಮತ್ತು ವರ್ಷ?", "fsk": "ನಿಮ್ಮ ಕೌಶಲ್ಯಗಳು ಯಾವುವು?", "fpr": "ನಿಮ್ಮ ಪ್ರಾಜೆಕ್ಟ್‌ಗಳು ಅಥವಾ ಇಂಟರ್ನ್‌ಶಿಪ್‌ಗಳ ಬಗ್ಗೆ ಹೇಳಿ.", "fce": "ನಿಮ್ಮ ಬಳಿ ಯಾವುದಾದರೂ ಪ್ರಮಾಣಪತ್ರ ಅಥವಾ ಸಾಧನೆಗಳಿವೆಯೇ?", "fla": "ನಿಮಗೆ ಯಾವ ಭಾಷೆಗಳು ಬರುತ್ತವೆ?", "fsu": "ನಿಮ್ಮ ಬಗ್ಗೆ ಒಂದು ಸಾಲಿನಲ್ಲಿ ಹೇಳಿ.", "etx": "ನಿಮಗೆ ಒಟ್ಟು ಎಷ್ಟು ವರ್ಷಗಳ ಅನುಭವವಿದೆ?", "ecu": "ನೀವು ಈಗ ಎಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದೀರಿ, ಅಥವಾ ಕೊನೆಯದಾಗಿ ಎಲ್ಲಿ ಕೆಲಸ ಮಾಡಿದ್ದೀರಿ, ಯಾವ ಹುದ್ದೆಯಲ್ಲಿ?", "eac": "ನಿಮ್ಮ ಪ್ರಮುಖ ಸಾಧನೆಗಳು ಯಾವುವು? ಸಾಧ್ಯವಾದರೆ ಸಂಖ್ಯೆಗಳೊಂದಿಗೆ ಹೇಳಿ.", "eea": "ನಿಮ್ಮ ಹಿಂದಿನ ಕೆಲಸಗಳು ಮತ್ತು ಹುದ್ದೆಗಳ ಬಗ್ಗೆ ಹೇಳಿ.", "esk": "ನಿಮ್ಮ ಕೌಶಲ್ಯಗಳು ಮತ್ತು ಉಪಕರಣಗಳು ಯಾವುವು?", "eed": "ನಿಮ್ಮ ವಿದ್ಯಾಭ್ಯಾಸ ಮತ್ತು ಪ್ರಮಾಣಪತ್ರಗಳು ಯಾವುವು?"}, "ta": {"n": "உங்கள் முழு பெயர் என்ன?", "c": "உங்கள் தொலைபேசி எண் மற்றும் மின்னஞ்சல் என்ன?", "cs": "நீங்கள் எந்த நகரத்தில், எந்த மாநிலத்தில் வசிக்கிறீர்கள்?", "ci": "நீங்கள் எந்த நகரத்தில் வசிக்கிறீர்கள்?", "r": "நீங்கள் எந்த வேலைப் பொறுப்பைத் தேடுகிறீர்கள்?", "fed": "உங்கள் கல்வி என்ன: படிப்பு, கல்லூரி மற்றும் ஆண்டு?", "fsk": "உங்கள் திறமைகள் என்ன?", "fpr": "உங்கள் திட்டப்பணிகள் அல்லது பயிற்சிகள் பற்றிச் சொல்லுங்கள்.", "fce": "உங்களிடம் ஏதேனும் சான்றிதழ்கள் அல்லது சாதனைகள் உள்ளனவா?", "fla": "நீங்கள் எந்த மொழிகளை அறிவீர்கள்?", "fsu": "உங்களைப் பற்றி ஒரு வரியில் சொல்லுங்கள்.", "etx": "உங்களுக்கு மொத்தம் எத்தனை ஆண்டுகள் அனுபவம் உள்ளது?", "ecu": "நீங்கள் இப்போது எங்கு வேலை செய்கிறீர்கள், அல்லது கடைசியாக எங்கு, என்ன பதவியில் வேலை செய்தீர்கள்?", "eac": "உங்கள் முக்கிய சாதனைகள் என்ன? முடிந்தால் எண்களுடன் சொல்லுங்கள்.", "eea": "உங்கள் முந்தைய வேலைகள் மற்றும் பதவிகள் பற்றிச் சொல்லுங்கள்.", "esk": "உங்கள் திறமைகள் மற்றும் கருவிகள் என்ன?", "eed": "உங்கள் கல்வி மற்றும் சான்றிதழ்கள் என்ன?"}, "te": {"n": "మీ పూర్తి పేరు ఏమిటి?", "c": "మీ ఫోన్ నంబర్ మరియు ఇమెయిల్ ఏమిటి?", "cs": "మీరు ఏ నగరంలో, ఏ రాష్ట్రంలో నివసిస్తున్నారు?", "ci": "మీరు ఏ నగరంలో నివసిస్తున్నారు?", "r": "మీరు ఏ ఉద్యోగ పాత్ర కోసం చూస్తున్నారు?", "fed": "మీ విద్యార్హత ఏమిటి: కోర్సు, కళాశాల మరియు సంవత్సరం?", "fsk": "మీ నైపుణ్యాలు ఏమిటి?", "fpr": "మీ ప్రాజెక్టులు లేదా ఇంటర్న్‌షిప్‌ల గురించి చెప్పండి.", "fce": "మీకు ఏవైనా సర్టిఫికెట్లు లేదా విజయాలు ఉన్నాయా?", "fla": "మీకు ఏ భాషలు తెలుసు?", "fsu": "మీ గురించి ఒక్క వాక్యంలో చెప్పండి.", "etx": "మీకు మొత్తం ఎన్ని సంవత్సరాల అనుభవం ఉంది?", "ecu": "మీరు ఇప్పుడు ఎక్కడ పని చేస్తున్నారు, లేదా చివరిగా ఎక్కడ, ఏ పాత్రలో పని చేశారు?", "eac": "మీ ముఖ్యమైన విజయాలు ఏమిటి? వీలైతే సంఖ్యలతో చెప్పండి.", "eea": "మీ గత ఉద్యోగాలు మరియు పాత్రల గురించి చెప్పండి.", "esk": "మీ నైపుణ్యాలు మరియు సాధనాలు ఏమిటి?", "eed": "మీ విద్య మరియు సర్టిఫికెట్లు ఏమిటి?"}, "ml": {"n": "നിങ്ങളുടെ പൂർണ്ണമായ പേര് എന്താണ്?", "c": "നിങ്ങളുടെ ഫോൺ നമ്പറും ഇമെയിലും എന്താണ്?", "cs": "നിങ്ങൾ ഏത് നഗരത്തിലും ഏത് സംസ്ഥാനത്തുമാണ് താമസിക്കുന്നത്?", "ci": "നിങ്ങൾ ഏത് നഗരത്തിലാണ് താമസിക്കുന്നത്?", "r": "നിങ്ങൾ ഏത് ജോലി തസ്തികയാണ് അന്വേഷിക്കുന്നത്?", "fed": "നിങ്ങളുടെ വിദ്യാഭ്യാസം എന്താണ്: കോഴ്സ്, കോളേജ്, വർഷം?", "fsk": "നിങ്ങളുടെ കഴിവുകൾ എന്തൊക്കെയാണ്?", "fpr": "നിങ്ങളുടെ പ്രോജക്ടുകളെക്കുറിച്ചോ ഇന്റേൺഷിപ്പുകളെക്കുറിച്ചോ പറയൂ.", "fce": "നിങ്ങൾക്ക് എന്തെങ്കിലും സർട്ടിഫിക്കറ്റുകളോ നേട്ടങ്ങളോ ഉണ്ടോ?", "fla": "നിങ്ങൾക്ക് ഏതൊക്കെ ഭാഷകൾ അറിയാം?", "fsu": "നിങ്ങളെക്കുറിച്ച് ഒറ്റ വാക്യത്തിൽ പറയൂ.", "etx": "നിങ്ങൾക്ക് ആകെ എത്ര വർഷത്തെ പരിചയമുണ്ട്?", "ecu": "നിങ്ങൾ ഇപ്പോൾ എവിടെയാണ് ജോലി ചെയ്യുന്നത്, അല്ലെങ്കിൽ അവസാനമായി എവിടെ, ഏത് തസ്തികയിൽ ജോലി ചെയ്തു?", "eac": "നിങ്ങളുടെ പ്രധാന നേട്ടങ്ങൾ എന്തൊക്കെയാണ്? സാധിക്കുമെങ്കിൽ കണക്കുകൾ സഹിതം പറയൂ.", "eea": "നിങ്ങളുടെ മുൻ ജോലികളെയും തസ്തികകളെയും കുറിച്ച് പറയൂ.", "esk": "നിങ്ങളുടെ കഴിവുകളും ഉപകരണങ്ങളും എന്തൊക്കെയാണ്?", "eed": "നിങ്ങളുടെ വിദ്യാഭ്യാസവും സർട്ടിഫിക്കറ്റുകളും എന്തൊക്കെയാണ്?"}, "mr": {"n": "तुमचे पूर्ण नाव काय आहे?", "c": "तुमचा फोन नंबर आणि ईमेल काय आहे?", "cs": "तुम्ही कोणत्या शहरात आणि राज्यात राहता?", "ci": "तुम्ही कोणत्या शहरात राहता?", "r": "तुम्ही कोणत्या नोकरीच्या भूमिकेच्या शोधात आहात?", "fed": "तुमचे शिक्षण काय आहे: अभ्यासक्रम, महाविद्यालय आणि वर्ष?", "fsk": "तुमची कौशल्ये कोणती आहेत?", "fpr": "तुमच्या प्रकल्पांबद्दल किंवा इंटर्नशिपबद्दल सांगा.", "fce": "तुमच्याकडे काही प्रमाणपत्रे किंवा उपलब्धी आहेत का?", "fla": "तुम्हाला कोणत्या भाषा येतात?", "fsu": "स्वतःबद्दल एका ओळीत सांगा.", "etx": "तुम्हाला एकूण किती वर्षांचा अनुभव आहे?", "ecu": "तुम्ही सध्या कुठे काम करता, किंवा शेवटचे कुठे आणि कोणत्या पदावर काम केले?", "eac": "तुमच्या प्रमुख उपलब्धी कोणत्या आहेत? शक्य असल्यास आकड्यांसह सांगा.", "eea": "तुमच्या आधीच्या नोकऱ्या आणि भूमिकांबद्दल सांगा.", "esk": "तुमची कौशल्ये आणि साधने कोणती आहेत?", "eed": "तुमचे शिक्षण आणि प्रमाणपत्रे कोणती आहेत?"}, "bn": {"n": "আপনার পুরো নাম কী?", "c": "আপনার ফোন নম্বর এবং ইমেল কী?", "cs": "আপনি কোন শহরে এবং কোন রাজ্যে থাকেন?", "ci": "আপনি কোন শহরে থাকেন?", "r": "আপনি কোন চাকরির পদ খুঁজছেন?", "fed": "আপনার শিক্ষাগত যোগ্যতা কী: কোর্স, কলেজ এবং বছর?", "fsk": "আপনার দক্ষতাগুলি কী কী?", "fpr": "আপনার প্রজেক্ট বা ইন্টার্নশিপ সম্পর্কে বলুন।", "fce": "আপনার কি কোনো সার্টিফিকেট বা সাফল্য আছে?", "fla": "আপনি কোন কোন ভাষা জানেন?", "fsu": "নিজের সম্পর্কে এক লাইনে বলুন।", "etx": "আপনার মোট কত বছরের অভিজ্ঞতা আছে?", "ecu": "আপনি এখন কোথায় কাজ করেন, অথবা শেষবার কোথায় এবং কোন পদে কাজ করেছেন?", "eac": "আপনার প্রধান সাফল্যগুলি কী? সম্ভব হলে সংখ্যা সহ বলুন।", "eea": "আপনার আগের চাকরি এবং পদগুলি সম্পর্কে বলুন।", "esk": "আপনার দক্ষতা এবং টুলগুলি কী কী?", "eed": "আপনার শিক্ষা এবং সার্টিফিকেট কী কী?"}, "gu": {"n": "તમારું પૂરું નામ શું છે?", "c": "તમારો ફોન નંબર અને ઈમેલ શું છે?", "cs": "તમે કયા શહેર અને રાજ્યમાં રહો છો?", "ci": "તમે કયા શહેરમાં રહો છો?", "r": "તમે કઈ નોકરીની ભૂમિકા શોધી રહ્યા છો?", "fed": "તમારું શિક્ષણ શું છે: અભ્યાસક્રમ, કૉલેજ અને વર્ષ?", "fsk": "તમારી કુશળતાઓ કઈ છે?", "fpr": "તમારા પ્રોજેક્ટ અથવા ઇન્ટર્નશિપ વિશે જણાવો.", "fce": "તમારી પાસે કોઈ પ્રમાણપત્રો અથવા સિદ્ધિઓ છે?", "fla": "તમને કઈ ભાષાઓ આવડે છે?", "fsu": "તમારા વિશે એક લીટીમાં જણાવો.", "etx": "તમને કુલ કેટલા વર્ષનો અનુભવ છે?", "ecu": "તમે હાલમાં ક્યાં કામ કરો છો, અથવા છેલ્લે ક્યાં અને કઈ પદવી પર કામ કર્યું હતું?", "eac": "તમારી મુખ્ય સિદ્ધિઓ કઈ છે? શક્ય હોય તો આંકડા સાથે જણાવો.", "eea": "તમારી અગાઉની નોકરીઓ અને ભૂમિકાઓ વિશે જણાવો.", "esk": "તમારી કુશળતા અને સાધનો કયા છે?", "eed": "તમારું શિક્ષણ અને પ્રમાણપત્રો કયા છે?"}, "pa": {"n": "ਤੁਹਾਡਾ ਪੂਰਾ ਨਾਂ ਕੀ ਹੈ?", "c": "ਤੁਹਾਡਾ ਫ਼ੋਨ ਨੰਬਰ ਅਤੇ ਈਮੇਲ ਕੀ ਹੈ?", "cs": "ਤੁਸੀਂ ਕਿਹੜੇ ਸ਼ਹਿਰ ਅਤੇ ਰਾਜ ਵਿੱਚ ਰਹਿੰਦੇ ਹੋ?", "ci": "ਤੁਸੀਂ ਕਿਹੜੇ ਸ਼ਹਿਰ ਵਿੱਚ ਰਹਿੰਦੇ ਹੋ?", "r": "ਤੁਸੀਂ ਕਿਹੜੀ ਨੌਕਰੀ ਦੀ ਭੂਮਿਕਾ ਲੱਭ ਰਹੇ ਹੋ?", "fed": "ਤੁਹਾਡੀ ਪੜ੍ਹਾਈ ਕੀ ਹੈ: ਕੋਰਸ, ਕਾਲਜ ਅਤੇ ਸਾਲ?", "fsk": "ਤੁਹਾਡੇ ਹੁਨਰ ਕਿਹੜੇ ਹਨ?", "fpr": "ਆਪਣੇ ਪ੍ਰੋਜੈਕਟਾਂ ਜਾਂ ਇੰਟਰਨਸ਼ਿਪ ਬਾਰੇ ਦੱਸੋ।", "fce": "ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਕੋਈ ਸਰਟੀਫਿਕੇਟ ਜਾਂ ਪ੍ਰਾਪਤੀਆਂ ਹਨ?", "fla": "ਤੁਹਾਨੂੰ ਕਿਹੜੀਆਂ ਭਾਸ਼ਾਵਾਂ ਆਉਂਦੀਆਂ ਹਨ?", "fsu": "ਆਪਣੇ ਬਾਰੇ ਇੱਕ ਲਾਈਨ ਵਿੱਚ ਦੱਸੋ।", "etx": "ਤੁਹਾਨੂੰ ਕੁੱਲ ਕਿੰਨੇ ਸਾਲ ਦਾ ਤਜਰਬਾ ਹੈ?", "ecu": "ਤੁਸੀਂ ਹੁਣ ਕਿੱਥੇ ਕੰਮ ਕਰਦੇ ਹੋ, ਜਾਂ ਆਖਰੀ ਵਾਰ ਕਿੱਥੇ ਅਤੇ ਕਿਸ ਅਹੁਦੇ 'ਤੇ ਕੰਮ ਕੀਤਾ?", "eac": "ਤੁਹਾਡੀਆਂ ਮੁੱਖ ਪ੍ਰਾਪਤੀਆਂ ਕੀ ਹਨ? ਹੋ ਸਕੇ ਤਾਂ ਅੰਕੜਿਆਂ ਸਮੇਤ ਦੱਸੋ।", "eea": "ਆਪਣੀਆਂ ਪਿਛਲੀਆਂ ਨੌਕਰੀਆਂ ਅਤੇ ਭੂਮਿਕਾਵਾਂ ਬਾਰੇ ਦੱਸੋ।", "esk": "ਤੁਹਾਡੇ ਹੁਨਰ ਅਤੇ ਟੂਲ ਕਿਹੜੇ ਹਨ?", "eed": "ਤੁਹਾਡੀ ਪੜ੍ਹਾਈ ਅਤੇ ਸਰਟੀਫਿਕੇਟ ਕਿਹੜੇ ਹਨ?"}, "or": {"n": "ଆପଣଙ୍କ ପୂରା ନାମ କଣ?", "c": "ଆପଣଙ୍କ ଫୋନ୍ ନମ୍ବର ଏବଂ ଇମେଲ୍ କଣ?", "cs": "ଆପଣ କେଉଁ ସହର ଏବଂ ରାଜ୍ୟରେ ରୁହନ୍ତି?", "ci": "ଆପଣ କେଉଁ ସହରରେ ରୁହନ୍ତି?", "r": "ଆପଣ କେଉଁ ଚାକିରି ଭୂମିକା ଖୋଜୁଛନ୍ତି?", "fed": "ଆପଣଙ୍କ ଶିକ୍ଷା କଣ: ପାଠ୍ୟକ୍ରମ, କଲେଜ ଏବଂ ବର୍ଷ?", "fsk": "ଆପଣଙ୍କର କୌଶଳଗୁଡ଼ିକ କଣ?", "fpr": "ଆପଣଙ୍କ ପ୍ରୋଜେକ୍ଟ କିମ୍ବା ଇଣ୍ଟର୍ନସିପ୍ ବିଷୟରେ କୁହନ୍ତୁ।", "fce": "ଆପଣଙ୍କ ପାଖରେ କୌଣସି ପ୍ରମାଣପତ୍ର କିମ୍ବା ସଫଳତା ଅଛି କି?", "fla": "ଆପଣ କେଉଁ ଭାଷା ଜାଣନ୍ତି?", "fsu": "ନିଜ ବିଷୟରେ ଗୋଟିଏ ବାକ୍ୟରେ କୁହନ୍ତୁ।", "etx": "ଆପଣଙ୍କର ମୋଟ କେତେ ବର୍ଷର ଅଭିଜ୍ଞତା ଅଛି?", "ecu": "ଆପଣ ବର୍ତ୍ତମାନ କେଉଁଠାରେ କାମ କରୁଛନ୍ତି, କିମ୍ବା ଶେଷରେ କେଉଁଠି ଓ କେଉଁ ପଦରେ କାମ କରିଥିଲେ?", "eac": "ଆପଣଙ୍କର ମୁଖ୍ୟ ସଫଳତା କଣ? ସମ୍ଭବ ହେଲେ ସଂଖ୍ୟା ସହ କୁହନ୍ତୁ।", "eea": "ଆପଣଙ୍କ ପୂର୍ବ ଚାକିରି ଏବଂ ଭୂମିକା ବିଷୟରେ କୁହନ୍ତୁ।", "esk": "ଆପଣଙ୍କର କୌଶଳ ଏବଂ ଟୁଲ୍ ଗୁଡ଼ିକ କଣ?", "eed": "ଆପଣଙ୍କ ଶିକ୍ଷା ଏବଂ ପ୍ରମାଣପତ୍ର କଣ?"}};
+const KEY={f:['n','c','cs','r','fed','fsk','fpr','fce','fla','fsu'],e:['n','c','ci','r','etx','ecu','eac','eea','esk','eed']};
+let ty='f',qi=0,AN=[];
+function userInit(){
+const TABS=[['cv','Build CV'],['set','My Settings'],['hr','Apply to HR'],['con','Connect'],['acc','Account']];
+window.go=n=>{TABS.forEach(t=>{$('#v_'+t[0]).hidden=t[0]!=n;$('#tb_'+t[0]).classList.toggle('on',t[0]==n)})};
+TABS.forEach(t=>{const b=el('button',t[0]=='cv'?'on':'',t[1]);b.id='tb_'+t[0];b.onclick=()=>go(t[0]);$('#tabs').append(b)});
+if(!ls('sb_consent'))$('#gate').showModal();
+if(!API)$('#demo').hidden=false;
+Object.keys(ST).forEach(s=>$('#st').append(new Option(s,s)));$('#st').value=ls('sb_state')||'Karnataka';
+Object.keys(L).forEach(k=>$('#lg').append(new Option(L[k][0],k)));if(!ls('sb_lang'))LANG=ST[$('#st').value]||'en';$('#lg').value=LANG;
+$('#st').onchange=()=>{ls('sb_state',$('#st').value);LANG=ST[$('#st').value]||'en';$('#lg').value=LANG;ls('sb_lang',LANG)};
+$('#lg').onchange=()=>{LANG=$('#lg').value;ls('sb_lang',LANG)};
+api('config').then(r=>{if(r.ok)$('#pr').textContent=r.price});
+$('#vc').checked=!!ls('sb_voice');$('#vc').onchange=()=>ls('sb_voice',$('#vc').checked?'1':'');
+$('#tf').onclick=()=>startQ('f');$('#te').onclick=()=>startQ('e');
+/* settings */
+const F=['titles','domains','loc','excl','win','li'];let S={};try{S=JSON.parse(ls('sb_set')||'{}')}catch(e){}
+F.forEach(k=>{if(S[k])$('#f_'+k).value=S[k]});$('#cvt').value=ls('sb_cv');
+$('#cvf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#cvt').value=String(r.result).slice(0,30000)};r.readAsText(f)};
+const li=()=>{const b=$('#liOut');b.textContent='';const u=$('#f_li').value.trim();if(/^https:\/\/([a-z]{2,3}\.|www\.)?linkedin\.com\/in\/[^\s]+$/i.test(u)){const a=link('Open my profile',u);if(a)b.append(a)}};
+function build(){F.forEach(k=>S[k]=$('#f_'+k).value);ls('sb_set',JSON.stringify(S));ls('sb_cv',$('#cvt').value);li();
+const T=csv(S.titles),D=csv(S.domains),X=csv(S.excl),loc=S.loc||'',w=(S.win||'604800|7').split('|'),box=$('#out');box.textContent='';
+if(!T.length){box.append(el('div','meta','Add at least one job title.'));return}
+const dom=D.length?' ('+D.join(' OR ')+')':'',ex=X.map(x=>' NOT '+x).join('');
+T.forEach(t=>{const c=el('div','card');c.append(el('b',null,t));const r=el('div','row');
+[link('LinkedIn','https://www.linkedin.com/jobs/search/?keywords='+enc('"'+t+'"'+dom+ex)+(loc?'&location='+enc(loc):'')+'&f_TPR=r'+w[0]+'&sortBy=DD',1),link('Indeed','https://in.indeed.com/jobs?q='+enc('"'+t+'"'+(D.length?' ('+D.slice(0,4).join(' OR ')+')':''))+(loc?'&l='+enc(loc):'')+'&fromage='+w[1]+'&sort=date')].forEach(a=>a&&r.append(a));c.append(r);box.append(c)})}
+$('#sv').onclick=build;li();if(S.titles)build();
+/* apply to HR */
+const STOP=new Set('with that this have from your will they their about which would there been were also more than into such these other over only work team role years experience skills ability strong good'.split(' '));
+const words=t=>(t.toLowerCase().match(/[a-z][a-z+#.]{3,}/g)||[]).filter(x=>!STOP.has(x));
+$('#h_go').onclick=()=>{const cv=ls('sb_cv'),jd=$('#h_jd').value,role=$('#h_role').value.trim()||'the open',co=$('#h_co').value.trim()||'your company';
+const cw=new Set(words(cv)),m=[...new Set(words(jd).filter(x=>cw.has(x)))].slice(0,6),nm=(cv.split('\n')[0]||'').trim().slice(0,60)||'[Your name]';
+const sk=m.length?m.join(', '):'[add 3 to 4 skills from the job description]';
+$('#h_cl').value='Dear Hiring Manager,\n\nI am writing to apply for the '+role+' role at '+co+'. My background aligns closely with what you are looking for, including '+sk+'.\n\n[Add one line about your biggest achievement with a number.]\n\nI would welcome a chance to discuss how I can contribute to '+co+'. My CV is attached.\n\nThank you for your time.\n\nRegards,\n'+nm;
+$('#h_cn').value=('Hello, I am applying for the '+role+' role at '+co+'. My experience in '+(m.slice(0,3).join(', ')||'this area')+' matches the role. I would value the chance to connect. Regards, '+nm).slice(0,300);
+$('#h_out').hidden=false;const o=$('#h_open');o.textContent='';const a=link('Open HR profile on LinkedIn',$('#h_li').value.trim(),1);if(a)o.append(a)};
+const cp=(id)=>async()=>{const t=$(id);t.select();try{await navigator.clipboard.writeText(t.value);msg('Copied')}catch(e){msg('Select the text and copy it')}};$('#h_c1').onclick=cp('#h_cl');$('#h_c2').onclick=cp('#h_cn');
+/* connect */
+$('#c_sv').onclick=async()=>{if(!API||!TOK){msg('Please log in from the Account tab first.');go('acc');return}
+const cv=ls('sb_cv');if(!cv){msg('Add your CV in My Settings first.');return}
+const r=await api('profileSave',{opt:$('#c_opt').checked?'yes':'no',text:cv,name:(cv.split('\n')[0]||'').slice(0,60),role:(S.titles||'').split(',')[0],city:S.loc||''});msg(r.ok?'Saved':r.err);listReq()};
+async function listReq(){const b=$('#c_list');b.textContent='';if(!API||!TOK)return;const r=await api('myInterests');(r.rows||[]).forEach(x=>{const c=el('div','card');c.append(el('b',null,x.agency+' is interested in your profile'),el('div','meta','Status: '+x.status+'. If you accept, Sambhav may share your contact details with this consultant. You can decline.'));
+if(x.status=='interest'){const o=el('div','row');o.append(btn('Accept',async()=>{await api('respond',{id:x.id,accept:true});listReq()}),btn('Decline',async()=>{await api('respond',{id:x.id,accept:false});listReq()}));c.append(o)}b.append(c)})}
+/* account */
+window.refresh=async()=>{const h=$('#a_login'),i=$('#a_info');i.textContent='';if(!API){h.textContent='';i.append(el('div','meta','Login and payment turn on once the backend is connected.'));return}
+if(!TOK){loginBox(h,window.refresh);return}h.textContent='';const r=await api('me');if(!r.ok){TOK='';ls('sb_tok_user','');loginBox(h,window.refresh);return}ME=r;
+const c=el('div','card');c.append(el('b',null,r.email),el('div',null,r.active?'Active until '+(r.paidUntil>r.trialEnd?r.paidUntil:r.trialEnd):'Your access has ended'),el('div','meta','Free trial ends: '+r.trialEnd+(r.paidUntil?' · Paid until: '+r.paidUntil:'')));
+const row=el('div','row');row.append(btn('Pay ₹'+r.price+' by UPI',async()=>{const p=await api('payStart');if(!p.ok){msg(p.err);return}const d=el('div','card');d.append(el('div',null,'Pay ₹'+p.amount+' to '+p.vpa+' and keep this reference in the UPI note: '+p.ref));const a=link('Open my UPI app',p.upi,1);if(a)d.append(a);const t=el('input');t.placeholder='12-digit UPI transaction ID';d.append(t,btn('I have paid',async()=>{const s=await api('paySubmit',{ref:p.ref,txn:t.value.trim()});msg(s.ok?'Thanks. Access is switched on after we confirm your payment.':s.err)}));c.append(d)}),btn('Log out',logout));c.append(row);i.append(c);
+['cv','set','hr','con'].forEach(k=>{$('#tb_'+k).hidden=r.modules&&r.modules.indexOf(k)<0});listReq();$('#c_opt').checked=!!r.optIn};
+refresh()}
+async function startQ(t){ty=t;qi=0;AN=[];$('#cvout').textContent='';showQ()}
+function showQ(){stopAll();const b=$('#qa');b.textContent='';const key=KEY[ty][qi],q=Q[ty][qi],loc=(QT[LANG]||{})[key]||q,c=el('div','card');
+const isC=key=='c';
+c.append(el('div','meta','Question '+(qi+1)+' of 10 · all answers are required'),el('b',null,isC?'What is your 10-digit mobile number and your email?':q));if(LANG!='en'&&loc!=q)c.append(el('div',null,loc));
+let ta,em=null;
+if(isC){const pv=(AN[qi]||'').match(/Phone:\s*(\d*)/),ev=(AN[qi]||'').match(/Email:\s*(\S*)/);
+ ta=el('input');ta.type='tel';ta.inputMode='numeric';ta.autocomplete='tel-national';ta.placeholder='Mobile number, 10 digits (speak or type)';ta.value=pv?pv[1]:'';
+ em=el('input');em.type='email';em.inputMode='email';em.autocomplete='email';em.placeholder='Email address (please type it)';em.value=ev?ev[1]:'';
+ [ta,em].forEach(x=>{x.style.cssText='width:100%;padding:10px;margin:6px 0;font:inherit;border:1px solid #bbb;border-radius:8px;box-sizing:border-box'})}
+else{ta=el('textarea');ta.value=AN[qi]||'';ta.style.minHeight='80px';ta.placeholder='Your answer (speak or type)'}
+const err=el('div','note');err.style.color='#b00020';err.hidden=true;
+const rec=el('div','note');rec.hidden=true;const dot=el('span','dot');const lab=el('span',null,'Listening in '+L[LANG][0]+'. Speak now.');const stp=btn('⏹ Stop',()=>{if(REC)REC.stop()});rec.append(dot,lab,document.createTextNode(' '),stp);
+const hear=btn('▶ Hear in '+L[LANG][0],()=>speak(loc,LANG));
+const sp=btn('🎤 Speak',()=>{if(REC){REC.stop();return}if(!$('#vc').checked){msg('Please tick the voice consent above first.');window.scrollTo(0,0);return}
+ try{speechSynthesis.cancel()}catch(e){}rec.hidden=false;sp.disabled=true;const ok=startRec(LANG,ta,()=>{rec.hidden=true;sp.disabled=false;sp.textContent='🎤 Speak again';if(ta.value.trim())msg('Check your answer, edit if needed, then tap Send.')},isC?spokenDigits:null);if(!ok){rec.hidden=true;sp.disabled=false}});
+const r=el('div','row');r.append(hear,sp);
+const val=()=>{if(isC){const d=spokenDigits(ta.value),e=em.value.trim();return 'Phone: '+d+' | Email: '+e}return ta.value.trim()};
+const problem=()=>{if(isC){const d=spokenDigits(ta.value);if(!PHONE_OK(d))return 'Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9. Digits only.';if(!EMAIL_OK(em.value.trim()))return 'Enter a valid email address, for example name@example.com.';return ''}return checkAns(key,ta.value)};
+const n=el('div','row');if(qi>0)n.append(btn('Back',()=>{stopAll();AN[qi]=val();qi--;showQ()}));
+const send=btn(qi<9?'Send ✓':'Send and build my CV ✓',()=>{const p=problem();if(p){err.textContent=p;err.hidden=false;return}stopAll();AN[qi]=val();if(qi<9){qi++;showQ()}else makeCV()});send.classList.add('p');n.append(send);
+const upd=()=>{const p=problem();send.disabled=!!p;const touched=isC?(ta.value.trim()||em.value.trim()):ta.value.trim();err.textContent=p;err.hidden=!(p&&touched)};
+if(isC){ta.addEventListener('input',()=>{const d=spokenDigits(ta.value);if(ta.value!=d&&/[^\d]/.test(ta.value)&&d)ta.value=d;upd()});em.addEventListener('input',upd)}else ta.addEventListener('input',upd);
+c.append(ta);if(em)c.append(em);c.append(err,rec,r,n);b.append(c);upd()}
+async function makeCV(){$('#qa').textContent='';msg('Building your CV…');const a=AN.slice();const idx=[2,3,4,5,6,7,8,9];const tr=await T(idx.map(i=>a[i]||''),'en',LANG);idx.forEach((i,j)=>{a[i]=tr[j]});
+const g=i=>(a[i]||'').trim();let sec;
+if(ty=='f')sec=[['Career objective',g(9)+(g(3)?' Seeking a '+g(3)+' role.':'')],['Education',g(4)],['Skills',g(5)],['Projects and internships',g(6)],['Certificates and achievements',g(7)],['Languages',g(8)]];
+else sec=[['Professional summary',(/^[\d.]+$/.test(g(4))?g(4)+' years':g(4))+' of experience; most recently '+g(5)+'. Seeking a '+g(3)+' role.'],['Experience',g(5)+(g(7)?'\n'+g(7):'')],['Key achievements',g(6)],['Skills and tools',g(8)],['Education and certificates',g(9)]];
+const d={name:g(0),contact:g(1)+(g(2)?' | '+g(2):''),sec:sec.filter(x=>x[1])};window.CVD=d;
+const o=$('#cvout');o.textContent='';const c=el('div','card');const p=el('div');p.id='prv';draw(p,d);c.append(el('b',null,'Your ATS-friendly CV'),p);
+const r=el('div','row');r.append(btn('PDF',()=>dl('pdf')),btn('Word',()=>dl('doc')),btn('Text',()=>dl('txt')),btn('Use in My Settings',()=>{ls('sb_cv',txt(d));$('#cvt').value=txt(d);msg('Saved to My Settings')}));c.append(r,el('div','meta','Review and edit before sending. Words you spoke in your language were machine translated to English.'));o.append(c)}
+function draw(p,d){p.textContent='';const h=el('h2',null,d.name);p.append(h,el('p',null,d.contact));d.sec.forEach(s=>{p.append(el('h3',null,s[0].toUpperCase()));s[1].split('\n').forEach(l=>p.append(el('p',null,l)))})}
+const txt=d=>[d.name,d.contact,''].concat(d.sec.map(s=>s[0].toUpperCase()+'\n'+s[1]+'\n')).join('\n');
+async function dl(k){if(API){if(!TOK){msg('Please log in to download.');go('acc');return}const r=await api('me');if(!(r.ok&&r.active&&(!r.modules||r.modules.indexOf('download')>=0))){msg('Your access is not active. See the Account tab.');go('acc');return}}
+const d=window.CVD;if(!d)return;
+if(k=='pdf'){draw($('#prt'),d);$('#printwrap').hidden=false;window.print();setTimeout(()=>{$('#printwrap').hidden=true},500);return}
+const p=el('div');draw(p,d);const b=k=='doc'?new Blob(['<html><body>'+p.innerHTML+'</body></html>'],{type:'application/msword'}):new Blob([txt(d)],{type:'text/plain'});
+const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Sambhav-CV.'+k;a.click()}
+/* start the right screen only after everything above is defined */
+if(ROLE=='admin'){$('#app').hidden=true;$('#adm').hidden=false;adminInit()}
+else if(ROLE=='consultant'){$('#app').hidden=true;$('#con').hidden=false;conInit()}
+else userInit();
+</script></body></html>
+
 <title>Sambhav</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f6e56"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sambhav">
