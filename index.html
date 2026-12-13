@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Job Radar</title>
+<meta name="claude:search" content="Job Radar is a private job-search helper for senior professionals. Enter your own job titles, sectors and location to open fresh LinkedIn and Indeed searches, keep your CV and LinkedIn profile link on your own device, build an AI prompt for any job description, and track applications. It makes no network requests and keeps everything in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e56"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Job Radar">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mut:#6b6a64;--acc:#0f6e56;--line:#e2e0d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161614;--card:#21211e;--ink:#eeede8;--mut:#a09f97;--acc:#5dcaa5;--line:#36352f}}
+:root[data-theme="dark"]{--bg:#161614;--card:#21211e;--ink:#eeede8;--mut:#a09f97;--acc:#5dcaa5;--line:#36352f}
+*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:14px;max-width:680px}
+h1{font-size:20px;margin:6px 0 2px}.sub,.meta{color:var(--mut);font-size:13px}.sub{margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}.tabs button{flex:1 0 auto;white-space:nowrap;padding:9px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit}
+.tabs button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn,a.btn{padding:8px 12px;border-radius:9px;border:1px solid var(--acc);color:var(--acc);background:transparent;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--acc);color:var(--bg)}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;margin:4px 0 10px}
+textarea{min-height:140px}select{width:auto;margin:0}.empty{color:var(--mut);text-align:center;padding:24px 10px}
+</style></head><body>
+<h1>Job Radar</h1>
+<div class="sub">Private by design: runs only in your browser, makes no network requests, and keeps everything on this device.</div>
+<div class="tabs"><button id="t_search" class="on">Search</button><button id="t_profile">My profile</button><button id="t_analyze">Analyze</button><button id="t_tracker">Tracker</button></div>
+
+<div id="v_search">
+<div class="sub">Enter your own keywords. Buttons open LinkedIn and Indeed in a new tab with your filters applied.</div>
+<label class="meta">Job titles (comma separated)</label><input id="f_titles" placeholder="e.g. Director, Vice President, Head of Strategy">
+<label class="meta">Sectors / domain words</label><input id="f_domains" placeholder="e.g. fintech, banking, healthcare">
+<label class="meta">Location</label><input id="f_loc" placeholder="e.g. Bengaluru, London, Remote">
+<label class="meta">Exclude words</label><input id="f_excl" placeholder="e.g. intern, junior">
+<label class="meta">Posted within</label><br>
+<select id="f_win"><option value="86400|1">24 hours</option><option value="259200|3">3 days</option><option value="604800|7" selected>7 days</option><option value="1209600|14">14 days</option></select>
+<div class="row"><button class="btn p" id="go">Build searches</button></div>
+<div id="out" style="margin-top:12px"></div></div>
+
+<div id="v_profile" hidden>
+<div class="sub">Stored only in this browser. The page cannot read LinkedIn or anything else; paste text you want to use.</div>
+<label class="meta">Your CV text (paste; add several versions with headings if you like)</label><textarea id="cv" style="min-height:220px"></textarea>
+<label class="meta">Your LinkedIn profile link</label><input id="f_li" placeholder="https://www.linkedin.com/in/your-name">
+<div class="row"><button class="btn p" id="sv">Save</button><span id="liOut"></span><span class="meta" id="ok"></span></div>
+<div class="row"><button class="btn" id="wipe">Erase my data from this device</button></div></div>
+
+<div id="v_analyze" hidden>
+<div class="sub">Paste a job description. The page builds a ready prompt you can paste into any AI assistant you trust. Nothing is sent from here.</div>
+<textarea id="jd" placeholder="Paste the job description…"></textarea>
+<div class="row"><button class="btn p" id="mk">Build prompt</button><button class="btn" id="cp">Copy</button><span class="meta" id="cpok"></span></div>
+<textarea id="pr" style="margin-top:10px"></textarea></div>
+
+<div id="v_tracker" hidden>
+<div class="card"><input id="jt" placeholder="Role title"><input id="jc" placeholder="Company"><input id="ju" placeholder="Link to posting (https://…)">
+<div class="row" style="margin-top:0"><button class="btn p" id="ja">Save role</button></div></div>
+<div id="jl"></div></div>
+
+<div class="meta" style="margin-top:18px">Tip: use your browser's “Add to Home Screen” to keep this on your phone like an app. Your data stays on this device only.</div>
+<script>
+const $=s=>document.querySelector(s),enc=encodeURIComponent;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
+function csv(x){return(x||'').split(',').map(t=>t.trim()).filter(Boolean)}
+function link(txt,u,p){if(typeof u!=='string'||!u.startsWith('https://'))return null;const a=el('a','btn'+(p?' p':''),txt);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a}
+const TABS=['search','profile','analyze','tracker'];
+TABS.forEach(n=>{$('#t_'+n).onclick=()=>TABS.forEach(m=>{$('#t_'+m).classList.toggle('on',m==n);$('#v_'+m).hidden=m!=n})});
+const F=['titles','domains','loc','excl','win','li'];
+let S={};try{S=JSON.parse(ls('jro')||'{}')}catch(e){}
+F.forEach(k=>{if(S[k])$('#f_'+k).value=S[k]});$('#cv').value=S.cv||'';
+function save(){F.forEach(k=>S[k]=$('#f_'+k).value);S.cv=$('#cv').value;ls('jro',JSON.stringify(S))}
+function build(){save();const T=csv(S.titles),D=csv(S.domains),X=csv(S.excl),loc=S.loc||'',w=(S.win||'604800|7').split('|'),box=$('#out');box.textContent='';
+ if(!T.length){box.append(el('div','meta','Add at least one job title above.'));return}
+ const dom=D.length?' ('+D.join(' OR ')+')':'',ex=X.map(x=>' NOT '+x).join('');
+ T.forEach(t=>{const c=el('div','card');c.append(el('b',null,t));const r=el('div','row');
+  [link('LinkedIn','https://www.linkedin.com/jobs/search/?keywords='+enc('"'+t+'"'+dom+ex)+(loc?'&location='+enc(loc):'')+'&f_TPR=r'+w[0]+'&sortBy=DD',1),
+   link('Indeed','https://www.indeed.com/jobs?q='+enc('"'+t+'"'+(D.length?' ('+D.slice(0,4).join(' OR ')+')':''))+(loc?'&l='+enc(loc):'')+'&fromage='+w[1]+'&sort=date')].forEach(a=>a&&r.append(a));
+  c.append(r);box.append(c)})}
+$('#go').onclick=build;
+function showLi(){const b=$('#liOut');b.textContent='';const u=$('#f_li').value.trim();if(!u)return;
+ if(/^https:\/\/([a-z]{2,3}\.|www\.)?linkedin\.com\/in\/[^\s]+$/i.test(u)){const a=link('Open my profile',u);a&&b.append(a)}else b.append(el('span','meta','Use a full link like https://www.linkedin.com/in/your-name'))}
+$('#sv').onclick=()=>{save();showLi();$('#ok').textContent='Saved on this device'};showLi();
+let armed=0;$('#wipe').onclick=()=>{if(!armed){armed=1;$('#wipe').textContent='Tap again to erase everything';return}
+ try{['jro','jro_jobs'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+ S={};F.forEach(k=>{$('#f_'+k).value=k=='win'?'604800|7':''});$('#cv').value='';J=[];drawJ();$('#out').textContent='';$('#liOut').textContent='';armed=0;$('#wipe').textContent='Erased'};
+$('#mk').onclick=()=>{save();const jd=$('#jd').value.trim();if(!jd)return;
+ $('#pr').value='You are a career advisor. My CV:\n'+(S.cv||'(not provided)')+'\n\nMy target roles: '+(S.titles||'(not set)')+' in '+(S.domains||'any sector')+'. If salary is not stated, do not count that against the role.\n\nJob description:\n'+jd+'\n\nGive me: 1) why I fit (3-5 points, using only facts from my CV), 2) the role in exactly 10 sentences, 3) gaps and how to address them, 4) which of my CV versions to send and what to tweak, 5) a 3-line note to the recruiter.'};
+$('#cp').onclick=async()=>{const t=$('#pr');t.select();try{await navigator.clipboard.writeText(t.value);$('#cpok').textContent='Copied'}catch(e){$('#cpok').textContent='Select the text and copy it'}};
+let J=[];try{J=JSON.parse(ls('jro_jobs')||'[]')}catch(e){}
+function sj(){ls('jro_jobs',JSON.stringify(J))}
+function drawJ(){const b=$('#jl');b.textContent='';if(!J.length){b.append(el('div','empty','No saved roles yet.'));return}
+ J.forEach((j,i)=>{const c=el('div','card');c.append(el('b',null,j.t),el('div','meta',j.c||''));const r=el('div','row');
+  const a=link('Open posting',j.u,1);if(a)r.append(a);
+  if(j.c){const q=link('Find recruiter','https://www.linkedin.com/search/results/people/?keywords='+enc(j.c+' talent acquisition'));if(q)r.append(q)}
+  const sel=el('select');['Saved','Applied','Interview','Offer','Closed'].forEach(x=>{const o=el('option',null,x);if(x==j.s)o.selected=true;sel.append(o)});sel.onchange=()=>{j.s=sel.value;sj()};
+  const d=el('button','btn','Delete');d.onclick=()=>{J.splice(i,1);sj();drawJ()};r.append(sel,d);c.append(r);b.append(c)})}
+$('#ja').onclick=()=>{const t=$('#jt').value.trim();if(!t)return;J.unshift({t:t,c:$('#jc').value.trim(),u:$('#ju').value.trim(),s:'Saved'});sj();['jt','jc','ju'].forEach(x=>{$('#'+x).value=''});drawJ()};
+drawJ();if(S.titles)build();
+</script></body></html>
